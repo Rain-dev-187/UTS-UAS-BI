@@ -67,188 +67,256 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dasbor Bencana Indonesia</title>
+<title>Register Bencana Indonesia — Dasbor BI Kelompok 8</title>
 <meta name="description" content="Dasbor Business Intelligence Kelompok 8: 17.878 kejadian bencana BNPB/DIBI 1815-2014, KPI, tren, jenis bencana, dan provinsi terbanyak.">
-<meta property="og:title" content="Dasbor Bencana Indonesia">
+<meta property="og:title" content="Register Bencana Indonesia">
 <meta property="og:description" content="17.878 kejadian bencana BNPB/DIBI 1815-2014 dalam satu dasbor offline.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230f172a%27/%3E%3Cpath d=%27M20 70 L40 45 L55 58 L80 28%27 stroke=%27%2338bdf8%27 stroke-width=%2710%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%230a0f0b%27/%3E%3Cpath d=%27M12 72 L34 72 L44 34 L56 84 L66 50 L88 50%27 stroke=%27%23d8e04a%27 stroke-width=%277%27 fill=%27none%27/%3E%3C/svg%3E">
 <style>
-  :focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
-  .kartu{box-shadow:0 10px 30px -12px rgba(15,23,42,.25)}
-  .dark .kartu{box-shadow:0 10px 30px -12px rgba(0,0,0,.7)}
-  button,a,select,input{white-space:nowrap}
-  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* Hallmark · anti-slop · register arsip bencana · palet planet pikiran · Instrument Serif */
+@font-face{font-family:"Instrument Serif";src:url("assets/InstrumentSerif-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("assets/InstrumentSerif-Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+:root{
+  --obsidian:#0a0f0b; --obsidian-2:#10150f; --obsidian-3:#171d15;
+  --kapur:#d8e04a; --lime:#e2ee5e; --tembaga:#c47b4a;
+  --putih-hangat:#f2efe4; --redup:#a8ad9c; --garis:#2c332a; --garis-terang:#454e40;
+  --font:"Instrument Serif",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--obsidian);color:var(--putih-hangat);font-family:var(--font);font-size:19px;line-height:1.45}
+::selection{background:var(--kapur);color:var(--obsidian)}
+a{color:var(--kapur)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.lembar{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+
+/* Kepala register */
+header{border-bottom:1px solid var(--garis-terang);padding:34px 0 0}
+.kepala-atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--redup);font-size:17px}
+.kepala-atas .kanan{color:var(--tembaga)}
+h1{font-size:clamp(44px,7.2vw,92px);line-height:.98;font-weight:400;margin:26px 0 0;overflow-wrap:break-word;min-width:0}
+h1 em{color:var(--kapur)}
+.angka-raksasa{display:flex;align-items:baseline;gap:clamp(14px,3vw,34px);flex-wrap:wrap;margin:10px 0 26px}
+.angka-raksasa .nilai{font-size:clamp(72px,13vw,168px);line-height:.9;color:var(--kapur);letter-spacing:-.01em}
+.angka-raksasa p{max-width:34ch;margin:0;color:var(--redup);font-size:20px}
+.angka-raksasa p strong{color:var(--putih-hangat);font-weight:400;border-bottom:1px solid var(--tembaga)}
+
+/* Filter sebagai strip arsip */
+form.saring{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0;border-top:1px solid var(--garis);border-bottom:1px solid var(--garis)}
+form.saring label{display:block;padding:14px 18px 16px;border-right:1px solid var(--garis)}
+form.saring label span{display:block;color:var(--redup);font-size:16px;margin-bottom:2px}
+form.saring select,form.saring input{width:100%;background:transparent;border:0;color:var(--putih-hangat);font-family:var(--font);font-size:21px;padding:2px 0;border-bottom:1px solid transparent}
+form.saring select option{background:var(--obsidian-2);color:var(--putih-hangat)}
+form.saring select:hover,form.saring input:hover{border-bottom-color:var(--garis-terang)}
+.tombol{display:flex;align-items:stretch}
+.tombol button{background:var(--kapur);color:var(--obsidian);border:0;font-family:var(--font);font-size:21px;padding:0 30px;cursor:pointer;white-space:nowrap;transition:background-color .15s ease}
+.tombol button:hover{background:var(--lime)}
+.tombol button:active{transform:translateY(1px)}
+.tombol button:disabled{opacity:.65;cursor:wait}
+.tombol a{display:flex;align-items:center;padding:0 20px;color:var(--redup);text-decoration:none;border-left:1px solid var(--garis);white-space:nowrap}
+.tombol a:hover{color:var(--putih-hangat)}
+
+.ringkasan{color:var(--redup);font-size:19px;margin:18px 0 0}
+.ringkasan strong{color:var(--kapur);font-weight:400}
+
+/* KPI sebagai baris register, bukan kartu */
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--garis-terang);margin-top:26px}
+.kpi div{padding:18px 18px 20px 0;border-right:1px solid var(--garis)}
+.kpi div+div{padding-left:18px}
+.kpi div:last-child{border-right:0}
+.kpi .nilai{font-size:clamp(30px,3.4vw,46px);line-height:1.05}
+.kpi .label{color:var(--redup);font-size:17px;margin-top:4px}
+.kpi .sorot .nilai{color:var(--tembaga)}
+
+/* Bagian grafik */
+section{margin-top:52px}
+.judul-bagian{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--garis-terang);padding-bottom:10px;margin-bottom:20px}
+.judul-bagian .nomor{color:var(--tembaga);font-size:20px}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:400;margin:0;line-height:1.1}
+.judul-bagian p{margin:0 0 0 auto;color:var(--redup);font-size:17px;text-align:right}
+.dua-kolom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.kanvas{position:relative}
+canvas{max-width:100%}
+
+/* Tabel buku besar */
+.tabel-bungkus{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th{text-align:left;color:var(--redup);font-weight:400;font-size:17px;padding:8px 14px 8px 0;border-bottom:1px solid var(--garis-terang);white-space:nowrap}
+td{padding:11px 14px 11px 0;border-bottom:1px solid var(--garis);vertical-align:top}
+tbody tr:hover td{background:var(--obsidian-2)}
+td.angka,th.angka{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
+td.utama{color:var(--kapur)}
+.kosong{text-align:center;color:var(--redup);padding:34px 0}
+
+footer{border-top:1px solid var(--garis-terang);margin-top:64px;padding:22px 0 44px;color:var(--redup);font-size:17px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer .tanda{color:var(--tembaga)}
+
+@media (max-width:860px){
+  form.saring{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  form.saring label{border-bottom:1px solid var(--garis)}
+  .tombol{grid-column:1/-1}
+  .tombol button{flex:1;padding:16px 0}
+  .tombol a{padding:16px 20px}
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi div{border-bottom:1px solid var(--garis);padding-left:0}
+  .kpi div:nth-child(even){padding-left:18px;border-right:0}
+  .dua-kolom{grid-template-columns:minmax(0,1fr)}
+  .judul-bagian p{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<script src="assets/tailwind.js"></script>
-<script>tailwind.config = { darkMode: "class" };</script>
-<script>if (localStorage.getItem("tema") === "gelap") document.documentElement.classList.add("dark");</script>
 <script src="assets/chart.js"></script>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen">
+<body>
+<div class="lembar">
 
-<header class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 text-white border-b border-slate-700">
-  <div class="max-w-7xl mx-auto px-4 py-6">
-    <h1 class="text-2xl md:text-3xl font-bold">Dasbor Bencana Indonesia</h1>
-    <p class="text-slate-300 mt-1">Data kejadian bencana BNPB/DIBI tahun 1815–2014 · total dataset 17.878 kejadian</p>
-    <button type="button" aria-label="Ganti tema terang atau gelap" onclick="gantiTema()" class="mt-3 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-lg px-4 py-2">🌙 / ☀️ Ganti Tema</button>
+<header>
+  <div class="kepala-atas">
+    <span>Business Intelligence · Kelompok 8 · Kelas A1</span>
+    <span class="kanan">Sumber BNPB/DIBI, 1815–2014</span>
+  </div>
+  <h1>Register bencana <em>Indonesia</em></h1>
+  <div class="angka-raksasa">
+    <span class="nilai"><?= fmt($kpi['events']) ?></span>
+    <p>kejadian tercatat pada hasil saringan ini, dari <strong>17.878 kejadian</strong> dalam dataset bersih. Nilai dampak 0 dapat berarti tidak tercatat pada sumbernya.</p>
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-  <!-- Filter -->
-  <form method="get" onsubmit="tombolProgres(this)" class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 grid grid-cols-2 md:grid-cols-5 gap-3">
-    <label class="block">
-      <span class="text-sm font-medium">Jenis bencana</span>
-      <select name="event" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
-        <option value="">Semua</option>
-        <?php foreach ($events as $e): ?>
-          <option value="<?= htmlspecialchars($e) ?>" <?= $fEvent === $e ? 'selected' : '' ?>><?= htmlspecialchars($e) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <label class="block">
-      <span class="text-sm font-medium">Provinsi</span>
-      <select name="provinsi" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
-        <option value="">Semua</option>
-        <?php foreach ($provinces as $p): ?>
-          <option value="<?= htmlspecialchars($p) ?>" <?= $fProv === $p ? 'selected' : '' ?>><?= htmlspecialchars($p) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </label>
-    <label class="block">
-      <span class="text-sm font-medium">Tahun dari</span>
-      <input type="number" name="dari" value="<?= htmlspecialchars($fFrom) ?>" placeholder="1815" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
-    </label>
-    <label class="block">
-      <span class="text-sm font-medium">Tahun sampai</span>
-      <input type="number" name="sampai" value="<?= htmlspecialchars($fTo) ?>" placeholder="2014" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
-    </label>
-    <div class="flex items-end gap-2">
-      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 w-full">Terapkan</button>
-      <a href="index.php" class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg px-4 py-2">Reset</a>
-    </div>
-  </form>
-
-  <!-- Ringkasan hasil filter -->
-  <p class="text-sm font-medium text-slate-600 dark:text-slate-300" role="status">
-    Menampilkan <?= fmt($kpi['events']) ?> kejadian
-    <?= $fEvent !== '' ? 'jenis ' . htmlspecialchars($fEvent) : '' ?>
-    <?= $fProv !== '' ? 'di ' . htmlspecialchars($fProv) : '' ?>
-    <?= ($fFrom !== '' || $fTo !== '') ? 'tahun ' . htmlspecialchars($fFrom ?: '1815') . '-' . htmlspecialchars($fTo ?: '2014') : '' ?>.
-    <?php if ($perEvent): $terbanyak = array_key_first($perEvent); ?>
-      Jenis terbanyak pada hasil ini: <strong><?= htmlspecialchars($terbanyak) ?></strong> (<?= fmt($perEvent[$terbanyak]) ?> kejadian).
-    <?php endif; ?>
-  </p>
-
-  <!-- KPI -->
-  <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
-    <?php
-    $cards = [
-      ['Total Kejadian', $kpi['events'], 'bg-blue-600'],
-      ['Meninggal', $kpi['deaths'], 'bg-red-600'],
-      ['Luka-luka', $kpi['injured'], 'bg-orange-500'],
-      ['Terdampak', $kpi['affected'], 'bg-amber-500'],
-      ['Rumah Rusak/Hancur', $kpi['houses'], 'bg-emerald-600'],
-    ];
-    foreach ($cards as [$label, $val, $color]): ?>
-      <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
-        <div class="h-1.5 rounded <?= $color ?> mb-3"></div>
-        <div class="text-2xl font-bold"><?= fmt($val) ?></div>
-        <div class="text-sm font-medium text-slate-600 dark:text-slate-300"><?= $label ?></div>
-      </div>
-    <?php endforeach; ?>
-  </section>
-
-  <!-- Grafik -->
-  <section class="grid md:grid-cols-2 gap-6">
-    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 md:col-span-2">
-      <h2 class="font-semibold mb-3">Tren Kejadian per Tahun</h2>
-      <canvas id="chartYear" height="90"></canvas>
-    </div>
-    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
-      <h2 class="font-semibold mb-3">Kejadian per Jenis Bencana</h2>
-      <canvas id="chartEvent" height="220"></canvas>
-    </div>
-    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
-      <h2 class="font-semibold mb-3">10 Provinsi Terbanyak Kejadian</h2>
-      <canvas id="chartProv" height="220"></canvas>
-    </div>
-  </section>
-
-  <!-- Tabel -->
-  <section class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 overflow-x-auto">
-    <h2 class="font-semibold mb-3">10 Kejadian dengan Korban Jiwa Terbesar (sesuai filter)</h2>
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="text-left border-b bg-slate-50 dark:bg-slate-700 dark:border-slate-600">
-          <th class="py-2 px-2">Tanggal</th><th class="py-2 px-2">Jenis</th>
-          <th class="py-2 px-2">Provinsi</th><th class="py-2 px-2">Kab/Kota</th>
-          <th class="py-2 px-2 text-right">Meninggal</th><th class="py-2 px-2 text-right">Luka</th>
-          <th class="py-2 px-2 text-right">Terdampak</th>
-        </tr>
-      </thead>
-      <tbody>
-      <?php foreach ($top as $r): ?>
-        <tr class="border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">
-          <td class="py-2 px-2 whitespace-nowrap"><?= htmlspecialchars($r['date_ymd']) ?></td>
-          <td class="py-2 px-2"><?= htmlspecialchars($r['event']) ?></td>
-          <td class="py-2 px-2"><?= htmlspecialchars($r['province']) ?></td>
-          <td class="py-2 px-2"><?= htmlspecialchars($r['district'] ?? '') ?></td>
-          <td class="py-2 px-2 text-right"><?= fmt($r['deaths']) ?></td>
-          <td class="py-2 px-2 text-right"><?= fmt($r['injured']) ?></td>
-          <td class="py-2 px-2 text-right"><?= fmt($r['affected']) ?></td>
-        </tr>
+<form class="saring" method="get" onsubmit="tombolProgres(this)">
+  <label><span>Jenis bencana</span>
+    <select name="event">
+      <option value="">Semua jenis</option>
+      <?php foreach ($events as $e): ?>
+        <option value="<?= htmlspecialchars($e) ?>" <?= $fEvent === $e ? 'selected' : '' ?>><?= htmlspecialchars($e) ?></option>
       <?php endforeach; ?>
-      <?php if (!$top): ?>
-        <tr><td colspan="7" class="py-6 px-2 text-center font-medium">Tidak ada kejadian yang cocok dengan filter ini. Coba longgarkan rentang tahunnya.</td></tr>
-      <?php endif; ?>
-      </tbody>
-    </table>
+    </select>
+  </label>
+  <label><span>Provinsi</span>
+    <select name="provinsi">
+      <option value="">Semua provinsi</option>
+      <?php foreach ($provinces as $p): ?>
+        <option value="<?= htmlspecialchars($p) ?>" <?= $fProv === $p ? 'selected' : '' ?>><?= htmlspecialchars($p) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </label>
+  <label><span>Tahun dari</span>
+    <input type="number" name="dari" value="<?= htmlspecialchars($fFrom) ?>" placeholder="1815">
+  </label>
+  <label><span>Tahun sampai</span>
+    <input type="number" name="sampai" value="<?= htmlspecialchars($fTo) ?>" placeholder="2014">
+  </label>
+  <div class="tombol">
+    <button type="submit">Saring</button>
+    <a href="index.php">Atur ulang</a>
+  </div>
+</form>
+
+<p class="ringkasan" role="status">
+  Menampilkan <?= fmt($kpi['events']) ?> kejadian
+  <?= $fEvent !== '' ? 'jenis ' . htmlspecialchars($fEvent) : '' ?>
+  <?= $fProv !== '' ? 'di ' . htmlspecialchars($fProv) : '' ?>
+  <?= ($fFrom !== '' || $fTo !== '') ? 'tahun ' . htmlspecialchars($fFrom ?: '1815') . '–' . htmlspecialchars($fTo ?: '2014') : '' ?>.
+  <?php if ($perEvent): $terbanyak = array_key_first($perEvent); ?>
+    Jenis terbanyak pada hasil ini: <strong><?= htmlspecialchars($terbanyak) ?></strong> (<?= fmt($perEvent[$terbanyak]) ?> kejadian).
+  <?php endif; ?>
+</p>
+
+<div class="kpi">
+  <div><div class="nilai"><?= fmt($kpi['events']) ?></div><div class="label">total kejadian</div></div>
+  <div class="sorot"><div class="nilai"><?= fmt($kpi['deaths']) ?></div><div class="label">meninggal</div></div>
+  <div><div class="nilai"><?= fmt($kpi['injured']) ?></div><div class="label">luka-luka</div></div>
+  <div><div class="nilai"><?= fmt($kpi['affected']) ?></div><div class="label">terdampak</div></div>
+  <div><div class="nilai"><?= fmt($kpi['houses']) ?></div><div class="label">rumah rusak atau hancur</div></div>
+</div>
+
+<section>
+  <div class="judul-bagian"><span class="nomor">01</span><h2>Tren per tahun</h2><p>garis kapur, tanpa titik</p></div>
+  <div class="kanvas"><canvas id="chartYear" height="110"></canvas></div>
+</section>
+
+<div class="dua-kolom">
+  <section>
+    <div class="judul-bagian"><span class="nomor">02</span><h2>Per jenis bencana</h2></div>
+    <div class="kanvas"><canvas id="chartEvent" height="300"></canvas></div>
   </section>
+  <section>
+    <div class="judul-bagian"><span class="nomor">03</span><h2>Sepuluh provinsi terbanyak</h2></div>
+    <div class="kanvas"><canvas id="chartProv" height="300"></canvas></div>
+  </section>
+</div>
 
-  <footer class="text-sm text-slate-500 dark:text-slate-400 pb-6">
-    Sumber data: BNPB/DIBI (dataset sesudah pembersihan: 17.878 baris, 26 kolom).
-    Catatan: nilai 0 pada kolom dampak dapat berarti benar-benar nol atau tidak tercatat pada sumbernya.
-  </footer>
-</main>
+<section>
+  <div class="judul-bagian"><span class="nomor">04</span><h2>Korban jiwa terbesar</h2><p>sepuluh kejadian, sesuai saringan</p></div>
+  <div class="tabel-bungkus">
+  <table>
+    <thead>
+      <tr><th>Tanggal</th><th>Jenis</th><th>Provinsi</th><th>Kab/Kota</th>
+      <th class="angka">Meninggal</th><th class="angka">Luka</th><th class="angka">Terdampak</th></tr>
+    </thead>
+    <tbody>
+    <?php foreach ($top as $r): ?>
+      <tr>
+        <td><?= htmlspecialchars($r['date_ymd']) ?></td>
+        <td><?= htmlspecialchars($r['event']) ?></td>
+        <td><?= htmlspecialchars($r['province']) ?></td>
+        <td><?= htmlspecialchars($r['district'] ?? '') ?></td>
+        <td class="angka utama"><?= fmt($r['deaths']) ?></td>
+        <td class="angka"><?= fmt($r['injured']) ?></td>
+        <td class="angka"><?= fmt($r['affected']) ?></td>
+      </tr>
+    <?php endforeach; ?>
+    <?php if (!$top): ?>
+      <tr><td colspan="7" class="kosong">Tidak ada kejadian yang cocok dengan saringan ini. Coba longgarkan rentang tahunnya.</td></tr>
+    <?php endif; ?>
+    </tbody>
+  </table>
+  </div>
+</section>
 
+<footer>
+  <span>Sumber data BNPB/DIBI, dataset sesudah pembersihan 17.878 baris dan 26 kolom. Berjalan offline dari SQLite lokal.</span>
+  <span class="tanda">Kelompok 8</span>
+</footer>
+
+</div>
 <script>
-// Mengganti tema terang/gelap dan menyimpan pilihannya.
-function gantiTema() {
-  const gelap = document.documentElement.classList.toggle("dark");
-  localStorage.setItem("tema", gelap ? "gelap" : "terang");
-  location.reload();
-}
-// Mengubah tombol Terapkan menjadi penanda proses saat filter dikirim.
+// Mengubah tombol Saring menjadi penanda proses saat saringan dikirim.
 function tombolProgres(form) {
   const tombol = form.querySelector('button[type="submit"]');
-  if (tombol) { tombol.disabled = true; tombol.textContent = 'Memuat...'; }
+  if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyaring...'; }
 }
-if (document.documentElement.classList.contains("dark")) { Chart.defaults.color = "#cbd5e1"; Chart.defaults.borderColor = "rgba(148,163,184,.25)"; }
+Chart.defaults.color = '#a8ad9c';
+Chart.defaults.borderColor = 'rgba(69,78,64,.45)';
+Chart.defaults.font.family = '"Instrument Serif", Georgia, serif';
+Chart.defaults.font.size = 15;
 const perYear  = <?= json_encode($perYear) ?>;
 const perEvent = <?= json_encode($perEvent) ?>;
 const topProv  = <?= json_encode($topProv) ?>;
 
+// Palet planet pikiran diperluas seperlunya untuk kategori, tetap satu rumpun.
+const palet = ['#d8e04a','#c47b4a','#e2ee5e','#8a9a5b','#a9714b','#5c6b4c','#e8e3c8','#7d8c6f','#b98a5e','#454e40','#cfd86a','#96684a','#6f7f5e','#d9c9a3','#55624e','#a8ad9c','#c9b458','#7a5c40','#93a267','#3c463a'];
+
 new Chart(document.getElementById('chartYear'), {
   type: 'line',
   data: { labels: Object.keys(perYear),
-    datasets: [{ label: 'Kejadian', data: Object.values(perYear), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.15)', fill: true, tension: .3, pointRadius: 0 }] },
-  options: { responsive: true, scales: { x: { ticks: { maxTicksLimit: 20 } } } }
+    datasets: [{ label: 'Kejadian', data: Object.values(perYear), borderColor: '#d8e04a', backgroundColor: 'rgba(216,224,74,.10)', fill: true, tension: .25, pointRadius: 0, borderWidth: 2 }] },
+  options: { responsive: true, plugins: { legend: { display: false } },
+    scales: { x: { ticks: { maxTicksLimit: 14 }, grid: { display: false } }, y: { grid: { color: 'rgba(69,78,64,.30)' } } } }
 });
 new Chart(document.getElementById('chartEvent'), {
   type: 'doughnut',
   data: { labels: Object.keys(perEvent),
-    datasets: [{ data: Object.values(perEvent),
-      backgroundColor: ['#2563eb','#dc2626','#f59e0b','#10b981','#8b5cf6','#ec4899','#14b8a6','#f97316','#64748b','#84cc16','#06b6d4','#a855f7','#eab308','#0ea5e9','#f43f5e','#22c55e','#6366f1','#d946ef','#78716c','#fb7185'] }] },
-  options: { responsive: true, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 10 } } } } }
+    datasets: [{ data: Object.values(perEvent), backgroundColor: palet, borderColor: '#0a0f0b', borderWidth: 2 }] },
+  options: { responsive: true, cutout: '58%',
+    plugins: { legend: { position: 'right', labels: { boxWidth: 10, boxHeight: 10, font: { size: 14 } } } } }
 });
 new Chart(document.getElementById('chartProv'), {
   type: 'bar',
   data: { labels: Object.keys(topProv),
-    datasets: [{ label: 'Kejadian', data: Object.values(topProv), backgroundColor: '#0ea5e9' }] },
-  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+    datasets: [{ label: 'Kejadian', data: Object.values(topProv), backgroundColor: '#c47b4a', hoverBackgroundColor: '#d8e04a' }] },
+  options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } },
+    scales: { x: { grid: { color: 'rgba(69,78,64,.30)' } }, y: { grid: { display: false } } } }
 });
 </script>
 </body>
