@@ -27,6 +27,7 @@ if ($fFrom !== '')  { $where[] = 'tahun >= ?';   $params[] = (int)$fFrom; }
 if ($fTo !== '')    { $where[] = 'tahun <= ?';   $params[] = (int)$fTo; }
 $w = $where ? (' WHERE ' . implode(' AND ', $where)) : '';
 
+// Menjalankan query berparameter dan mengembalikan statement-nya.
 function q($pdo, $sql, $params) {
     $st = $pdo->prepare($sql);
     $st->execute($params);
@@ -58,6 +59,7 @@ foreach (q($pdo, "SELECT province, COUNT(*) AS c FROM bencana$w GROUP BY provinc
 $top = q($pdo, "SELECT date_ymd, event, province, district, deaths, injured, affected
     FROM bencana$w ORDER BY deaths DESC LIMIT 10", $params)->fetchAll(PDO::FETCH_ASSOC);
 
+// Memformat angka dengan pemisah ribuan gaya Indonesia.
 function fmt($n) { return number_format($n, 0, ',', '.'); }
 ?>
 <!DOCTYPE html>
@@ -66,6 +68,18 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dasbor Bencana Indonesia</title>
+<meta name="description" content="Dasbor Business Intelligence Kelompok 8: 17.878 kejadian bencana BNPB/DIBI 1815-2014, KPI, tren, jenis bencana, dan provinsi terbanyak.">
+<meta property="og:title" content="Dasbor Bencana Indonesia">
+<meta property="og:description" content="17.878 kejadian bencana BNPB/DIBI 1815-2014 dalam satu dasbor offline.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230f172a%27/%3E%3Cpath d=%27M20 70 L40 45 L55 58 L80 28%27 stroke=%27%2338bdf8%27 stroke-width=%2710%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<style>
+  :focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+  .kartu{box-shadow:0 10px 30px -12px rgba(15,23,42,.25)}
+  .dark .kartu{box-shadow:0 10px 30px -12px rgba(0,0,0,.7)}
+  button,a,select,input{white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
 <script src="assets/tailwind.js"></script>
 <script>tailwind.config = { darkMode: "class" };</script>
 <script>if (localStorage.getItem("tema") === "gelap") document.documentElement.classList.add("dark");</script>
@@ -73,18 +87,18 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen">
 
-<header class="bg-slate-900 dark:bg-slate-900 text-white border-b border-slate-700">
+<header class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 text-white border-b border-slate-700">
   <div class="max-w-7xl mx-auto px-4 py-6">
     <h1 class="text-2xl md:text-3xl font-bold">Dasbor Bencana Indonesia</h1>
     <p class="text-slate-300 mt-1">Data kejadian bencana BNPB/DIBI tahun 1815–2014 · total dataset 17.878 kejadian</p>
-    <button onclick="gantiTema()" class="mt-3 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-lg px-4 py-2">🌙 / ☀️ Ganti Tema</button>
+    <button type="button" aria-label="Ganti tema terang atau gelap" onclick="gantiTema()" class="mt-3 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-lg px-4 py-2">🌙 / ☀️ Ganti Tema</button>
   </div>
 </header>
 
 <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
   <!-- Filter -->
-  <form method="get" class="bg-white dark:bg-slate-800 rounded-xl shadow p-4 grid grid-cols-2 md:grid-cols-5 gap-3">
+  <form method="get" onsubmit="tombolProgres(this)" class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 grid grid-cols-2 md:grid-cols-5 gap-3">
     <label class="block">
       <span class="text-sm font-medium">Jenis bencana</span>
       <select name="event" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
@@ -112,10 +126,21 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
       <input type="number" name="sampai" value="<?= htmlspecialchars($fTo) ?>" placeholder="2014" class="mt-1 w-full border rounded-lg px-2 py-2 dark:bg-slate-700 dark:border-slate-600">
     </label>
     <div class="flex items-end gap-2">
-      <button class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 w-full">Terapkan</button>
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 w-full">Terapkan</button>
       <a href="index.php" class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg px-4 py-2">Reset</a>
     </div>
   </form>
+
+  <!-- Ringkasan hasil filter -->
+  <p class="text-sm font-medium text-slate-600 dark:text-slate-300" role="status">
+    Menampilkan <?= fmt($kpi['events']) ?> kejadian
+    <?= $fEvent !== '' ? 'jenis ' . htmlspecialchars($fEvent) : '' ?>
+    <?= $fProv !== '' ? 'di ' . htmlspecialchars($fProv) : '' ?>
+    <?= ($fFrom !== '' || $fTo !== '') ? 'tahun ' . htmlspecialchars($fFrom ?: '1815') . '-' . htmlspecialchars($fTo ?: '2014') : '' ?>.
+    <?php if ($perEvent): $terbanyak = array_key_first($perEvent); ?>
+      Jenis terbanyak pada hasil ini: <strong><?= htmlspecialchars($terbanyak) ?></strong> (<?= fmt($perEvent[$terbanyak]) ?> kejadian).
+    <?php endif; ?>
+  </p>
 
   <!-- KPI -->
   <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -128,32 +153,32 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
       ['Rumah Rusak/Hancur', $kpi['houses'], 'bg-emerald-600'],
     ];
     foreach ($cards as [$label, $val, $color]): ?>
-      <div class="bg-white dark:bg-slate-800 rounded-xl shadow p-4">
+      <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
         <div class="h-1.5 rounded <?= $color ?> mb-3"></div>
         <div class="text-2xl font-bold"><?= fmt($val) ?></div>
-        <div class="text-sm text-slate-500 dark:text-slate-400"><?= $label ?></div>
+        <div class="text-sm font-medium text-slate-600 dark:text-slate-300"><?= $label ?></div>
       </div>
     <?php endforeach; ?>
   </section>
 
   <!-- Grafik -->
   <section class="grid md:grid-cols-2 gap-6">
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow p-4 md:col-span-2">
+    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 md:col-span-2">
       <h2 class="font-semibold mb-3">Tren Kejadian per Tahun</h2>
       <canvas id="chartYear" height="90"></canvas>
     </div>
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
       <h2 class="font-semibold mb-3">Kejadian per Jenis Bencana</h2>
       <canvas id="chartEvent" height="220"></canvas>
     </div>
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-xl kartu p-4">
       <h2 class="font-semibold mb-3">10 Provinsi Terbanyak Kejadian</h2>
       <canvas id="chartProv" height="220"></canvas>
     </div>
   </section>
 
   <!-- Tabel -->
-  <section class="bg-white dark:bg-slate-800 rounded-xl shadow p-4 overflow-x-auto">
+  <section class="bg-white dark:bg-slate-800 rounded-xl kartu p-4 overflow-x-auto">
     <h2 class="font-semibold mb-3">10 Kejadian dengan Korban Jiwa Terbesar (sesuai filter)</h2>
     <table class="w-full text-sm">
       <thead>
@@ -176,6 +201,9 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
           <td class="py-2 px-2 text-right"><?= fmt($r['affected']) ?></td>
         </tr>
       <?php endforeach; ?>
+      <?php if (!$top): ?>
+        <tr><td colspan="7" class="py-6 px-2 text-center font-medium">Tidak ada kejadian yang cocok dengan filter ini. Coba longgarkan rentang tahunnya.</td></tr>
+      <?php endif; ?>
       </tbody>
     </table>
   </section>
@@ -187,10 +215,16 @@ function fmt($n) { return number_format($n, 0, ',', '.'); }
 </main>
 
 <script>
+// Mengganti tema terang/gelap dan menyimpan pilihannya.
 function gantiTema() {
   const gelap = document.documentElement.classList.toggle("dark");
   localStorage.setItem("tema", gelap ? "gelap" : "terang");
   location.reload();
+}
+// Mengubah tombol Terapkan menjadi penanda proses saat filter dikirim.
+function tombolProgres(form) {
+  const tombol = form.querySelector('button[type="submit"]');
+  if (tombol) { tombol.disabled = true; tombol.textContent = 'Memuat...'; }
 }
 if (document.documentElement.classList.contains("dark")) { Chart.defaults.color = "#cbd5e1"; Chart.defaults.borderColor = "rgba(148,163,184,.25)"; }
 const perYear  = <?= json_encode($perYear) ?>;

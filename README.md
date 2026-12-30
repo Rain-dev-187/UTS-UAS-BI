@@ -26,6 +26,8 @@ Catatan: Tailwind dan Chart.js sudah disertakan lokal di folder `assets/`, jadi 
 ## Fitur
 - Filter jenis bencana, provinsi, dan rentang tahun
 - Tombol ganti tema terang/gelap (pilihan tersimpan otomatis)
+- Ringkasan hasil filter dan jenis bencana terbanyak pada hasil tersebut
+- Pesan keadaan kosong bila filter tidak menemukan kejadian
 
 ## Teknologi
 PHP + PDO SQLite (agregasi dengan SQL: SUM, GROUP BY, ORDER BY), Tailwind CSS dan Chart.js dari folder `assets/` (offline).
