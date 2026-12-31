@@ -36,3 +36,10 @@ Mesin hitung Rust (`rust-hitung/`, membaca data.csv, keluaran JSON) dengan
 fallback PHP + PDO SQLite (agregasi SQL: SUM, GROUP BY, ORDER BY) yang hasil
 angkanya sama persis. CSS sendiri, Chart.js dari folder `assets/` (offline).
 Di laptop tanpa binary Rust dasbor tetap jalan penuh lewat fallback.
+
+## Versi full Rust
+Folder `dasbor-bencana-rust/` adalah versi full Rust (tanpa PHP, tanpa
+SQLite): satu program Rust membaca `data.csv`, navigasi bilah tab melayang
+di atas tanpa bilah samping. Cara menjalankan ada di README folder itu:
+`cargo build --release`, lalu jalankan hasilnya dan buka
+http://localhost:8000.
