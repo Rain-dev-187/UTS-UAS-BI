@@ -527,6 +527,7 @@ body.mode-tab .utama,.utama{padding-left:0;width:100%}
     <svg id="petaIndonesia" viewBox="0 0 1000 383" role="img" aria-label="Peta Indonesia dengan titik provinsi"></svg>
     <div class="peta-kaki">
       <span id="petaStatus">Menampilkan seluruh Indonesia.</span>
+      <button type="button" id="petaKembali" hidden style="background:rgba(216,224,74,.12);color:var(--kapur);border:1px solid rgba(216,224,74,.45);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit">Kembali ke seluruh Indonesia</button>
       <span>Penanda <strong>kuning kapur</strong> = provinsi · penanda <strong style="color:var(--tembaga)">tembaga</strong> = kabupaten/kota terpilih</span>
     </div>
   </div>
@@ -671,7 +672,7 @@ function gambarPeta() {
     const judul = buat('title', {});
     judul.textContent = wilayah.geo + ' — ' + jumlah.toLocaleString('id-ID') + ' kejadian, klik untuk menyaring';
     bentuk.appendChild(judul);
-    bentuk.addEventListener('click', () => saringKe({pulau: wilayah.pulau, provinsi: wilayah.nama}));
+    bentuk.addEventListener('click', () => saringKe(saringanWilayah.provinsi === wilayah.nama ? {} : {pulau: wilayah.pulau, provinsi: wilayah.nama}));
     svg.appendChild(bentuk);
   }
   const posisiLabel = {Sumatera:[101,4.6], Jawa:[110,-6.0], Kalimantan:[113.5,5.4],
@@ -732,6 +733,10 @@ function gambarPeta() {
     };
     requestAnimationFrame(langkah);
     status.textContent = 'Penanda di ' + labelPin + ' — semua bagian tersaring ke wilayah ini.';
+    // Tombol kembali: menghapus saringan wilayah, peta utuh lagi.
+    const tombolKembali = document.getElementById('petaKembali');
+    tombolKembali.hidden = false;
+    tombolKembali.addEventListener('click', () => saringKe({}));
   }
 }
 gambarPeta();
