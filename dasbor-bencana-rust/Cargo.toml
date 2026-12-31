@@ -1,0 +1,11 @@
+[package]
+name = "dasbor-bencana-rust"
+version = "1.0.0"
+edition = "2021"
+
+# Tanpa dependensi sama sekali: server HTTP memakai std::net bawaan Rust,
+# jadi build di Windows cukup `cargo build --release` tanpa unduhan crate.
+[dependencies]
+
+[profile.release]
+opt-level = 3
