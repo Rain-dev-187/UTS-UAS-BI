@@ -6,7 +6,8 @@ obsidian kehijauan, kuning kapur, dan tembaga (palet planet pikiran), huruf
 Instrument Serif yang disertakan lokal, tanpa kartu generik dan tanpa Tailwind.
 
 ## Isi folder
-- `index.php` — halaman dasbor (query SQL ke database SQLite)
+- `index.php` — halaman dasbor (hitungan Rust bila binary ada, fallback SQL SQLite)
+- `rust-hitung/` — mesin hitung Rust tanpa dependensi (lihat README di dalamnya)
 - `bencana.db` — database SQLite (17.878 baris, tabel `bencana`)
 - `import_csv.php` — membangun ulang `bencana.db` dari `data.csv` (jalankan: `php import_csv.php`)
 - `data.csv` — dataset bersih (26 kolom)
@@ -25,7 +26,13 @@ Semua aset lokal, jadi dasbor ini bisa dibuka tanpa internet.
 - Pesan keadaan kosong bila filter tidak menemukan kejadian
 - Grafik tren per tahun, sebaran jenis, 10 provinsi terbanyak
 - Tabel 10 kejadian dengan korban jiwa terbesar
+- Definisi KPI tertulis di bawah angka KPI
+- Bagian pipeline data 5 tahap dan catatan jujur soal data warehouse
+- Bagian kualitas data (kelengkapan kab/kota, sumber, komentar; dampak nol)
+  dan tabel lineage dari asal sampai penyajian
 
 ## Teknologi
-PHP + PDO SQLite (agregasi SQL: SUM, GROUP BY, ORDER BY), CSS sendiri,
-Chart.js dari folder `assets/` (offline).
+Mesin hitung Rust (`rust-hitung/`, membaca data.csv, keluaran JSON) dengan
+fallback PHP + PDO SQLite (agregasi SQL: SUM, GROUP BY, ORDER BY) yang hasil
+angkanya sama persis. CSS sendiri, Chart.js dari folder `assets/` (offline).
+Di laptop tanpa binary Rust dasbor tetap jalan penuh lewat fallback.

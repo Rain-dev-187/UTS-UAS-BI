@@ -1,0 +1,9 @@
+[package]
+name = "bi-hitung"
+version = "0.1.0"
+edition = "2021"
+description = "Mesin hitung Rust untuk dasbor BI Kelompok 8 (agregasi dataset bencana BNPB/DIBI)"
+
+# Tanpa dependensi luar: cukup pustaka standar, jadi build-nya cepat dan offline.
+[profile.release]
+opt-level = 3
