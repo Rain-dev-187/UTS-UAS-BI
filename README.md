@@ -14,12 +14,20 @@ Instrument Serif yang disertakan lokal, tanpa kartu generik dan tanpa Tailwind.
 - `assets/` — Chart.js dan huruf Instrument Serif (lisensi OFL disertakan)
 - `dasbor-bencana-rust/` — versi full Rust, tanpa PHP (lihat README di dalamnya)
 
-## Cara menjalankan (Windows, tanpa Docker)
+## Cara menjalankan versi full Rust (Windows, tanpa Docker)
+1. Buka terminal di folder `dasbor-bencana-rust/`
+2. Build sekali: `cargo build --release`
+3. Jalankan: `.\target\release\dasbor-bencana-rust.exe`
+4. Buka browser: http://localhost:8000
+
+Port lain: `dasbor-bencana-rust.exe 8001`. Semua aset lokal, jadi dasbor
+ini bisa dibuka tanpa internet.
+
+## Cara menjalankan versi PHP (Windows, tanpa Docker)
 1. Buka terminal di folder ini, jalankan: `php -S localhost:8000`
 2. Buka browser: http://localhost:8000
 
 Bila `bencana.db` belum ada, jalankan dulu `php import_csv.php` sekali.
-Semua aset lokal, jadi dasbor ini bisa dibuka tanpa internet.
 
 ## Fitur
 - Filter jenis bencana, provinsi, dan rentang tahun
