@@ -1,4 +1,4 @@
-# Register Bencana Indonesia — versi anti-slop (PHP + CSS sendiri)
+# Register Bencana Indonesia — dasbor BI (full Rust + versi PHP)
 
 Dasbor Business Intelligence Kelompok 8 untuk dataset bencana BNPB/DIBI yang
 sudah dibersihkan (17.878 baris, tahun 1815–2014). Desainnya register arsip:
@@ -12,6 +12,7 @@ Instrument Serif yang disertakan lokal, tanpa kartu generik dan tanpa Tailwind.
 - `import_csv.php` — membangun ulang `bencana.db` dari `data.csv` (jalankan: `php import_csv.php`)
 - `data.csv` — dataset bersih (26 kolom)
 - `assets/` — Chart.js dan huruf Instrument Serif (lisensi OFL disertakan)
+- `dasbor-bencana-rust/` — versi full Rust, tanpa PHP (lihat README di dalamnya)
 
 ## Cara menjalankan (Windows, tanpa Docker)
 1. Buka terminal di folder ini, jalankan: `php -S localhost:8000`
