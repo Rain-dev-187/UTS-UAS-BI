@@ -397,6 +397,36 @@ body.mode-tab .utama,.utama{padding-left:0;width:100%}
   .lembar,body.mode-tab .lembar{padding:92px 16px 40px}
   .bilah-tab,body.mode-tab .bilah-tab{top:12px;width:96vw}
 }
+
+/* Animasi halus (permintaan Mio): muncul berurutan, hover, denyut penanda.
+   Kelas .anim-siap hanya dipasang JS bila gerak diizinkan, jadi tanpa JS
+   atau dengan prefers-reduced-motion isi tampil langsung seperti biasa. */
+.anim-siap .muncul{opacity:0;transform:translateY(22px);
+  transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.anim-siap .muncul.terlihat{opacity:1;transform:none}
+.anim-siap header.muncul{transition-duration:.9s}
+.kpi>div{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.kpi>div:hover{transform:translateY(-4px);border-color:rgba(216,224,74,.55);
+  box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.bilah-tab a,.bilah-tab button{transition:background-color .22s ease,color .22s ease,transform .22s ease}
+.bilah-tab a:hover,.bilah-tab button:hover{transform:translateY(-2px)}
+.bilah-tab a:active,.bilah-tab button:active{transform:translateY(0) scale(.97)}
+.tab-zoom a{transition:background-color .22s ease,color .22s ease,transform .22s ease,border-color .22s ease}
+.tab-zoom a:hover{transform:translateY(-2px)}
+.wilayah{transition:fill .2s ease,stroke .2s ease,stroke-width .2s ease}
+.titik-prov{transition:fill .2s ease,r .2s ease}
+#petaKembali{transition:background-color .22s ease,transform .22s ease,border-color .22s ease}
+#petaKembali:hover{background:rgba(216,224,74,.28)!important;transform:translateY(-2px)}
+#petaKembali:active{transform:translateY(0) scale(.97)}
+@keyframes denyut-pin{0%{opacity:.9;stroke-width:2}50%{opacity:.25;stroke-width:5}100%{opacity:.9;stroke-width:2}}
+.pin-halo{animation:denyut-pin 2.2s ease-in-out infinite}
+@keyframes masuk-tab{from{opacity:0;transform:translate(-50%,-18px)}to{opacity:1;transform:translate(-50%,0)}}
+.anim-siap .bilah-tab{animation:masuk-tab .7s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){
+  .anim-siap .muncul{opacity:1!important;transform:none!important}
+  .pin-halo,.anim-siap .bilah-tab{animation:none!important}
+  .kpi>div:hover,.bilah-tab a:hover,.bilah-tab button:hover,.tab-zoom a:hover,#petaKembali:hover{transform:none}
+}
 </style>
 <script src="assets/chart.js"></script>
 <script src="assets/peta-indonesia.js"></script>
@@ -656,6 +686,11 @@ function gambarPeta() {
     const u = new URL(location.href);
     for (const k of ['pulau','provinsi','kabkota']) u.searchParams.delete(k);
     for (const [k, v] of Object.entries(param)) if (v) u.searchParams.set(k, v);
+    // Penanda sesi: halaman berikutnya tahu pengguna baru kembali dari zoom.
+    try {
+      if (Object.keys(param).length) sessionStorage.removeItem('petaKembaliZoom');
+      else sessionStorage.setItem('petaKembaliZoom', '1');
+    } catch (e) {}
     location.href = u;
   };
   const maks = Math.max(1, ...Object.values(perProvPeta));
@@ -737,6 +772,25 @@ function gambarPeta() {
     const tombolKembali = document.getElementById('petaKembali');
     tombolKembali.hidden = false;
     tombolKembali.addEventListener('click', () => saringKe({}));
+  } else {
+    // Baru kembali ke seluruh Indonesia: peta membuka dari tengah ke utuh.
+    let baruKembali = false;
+    try {
+      baruKembali = sessionStorage.getItem('petaKembaliZoom') === '1';
+      sessionStorage.removeItem('petaKembaliZoom');
+    } catch (e) {}
+    const kurangi = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (baruKembali && !kurangi) {
+      const awal = [300, 115, 400, 153], tujuan = [0, 0, 1000, 383];
+      const mulai = performance.now();
+      // Satu langkah zoom-out dengan pelambatan di akhir.
+      const langkah = (sekarang) => {
+        const t = Math.min(1, (sekarang - mulai) / 750), e = 1 - Math.pow(1 - t, 3);
+        svg.setAttribute('viewBox', awal.map((a, i) => a + (tujuan[i] - a) * e).join(' '));
+        if (t < 1) requestAnimationFrame(langkah);
+      };
+      requestAnimationFrame(langkah);
+    }
   }
 }
 gambarPeta();
@@ -954,6 +1008,10 @@ Chart.defaults.color = '#a8ad9c';
 Chart.defaults.borderColor = 'rgba(69,78,64,.45)';
 Chart.defaults.font.family = '"Instrument Serif", Georgia, serif';
 Chart.defaults.font.size = 15;
+// Animasi grafik bawaan Chart.js, dimatikan bila pengguna mengurangi gerak.
+const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+Chart.defaults.animation = kurangiGerak ? false :
+  {duration: 1100, easing: 'easeOutQuart', delay: (ctx) => (ctx.dataIndex || 0) * 28};
 const perYear  = {{JSON_PER_TAHUN}};
 const perEvent = {{JSON_PER_JENIS}};
 const topProv  = {{JSON_TOP_PROV}};
@@ -982,6 +1040,56 @@ new Chart(document.getElementById('chartProv'), {
   options: { indexAxis: 'y', responsive: true, onClick: (e, el) => { if (el.length) { const u = new URL(location.href); u.searchParams.set('provinsi', Object.keys(topProv)[el[0].index]); location.href = u; } }, plugins: { legend: { display: false } },
     scales: { x: { grid: { color: 'rgba(69,78,64,.30)' } }, y: { grid: { display: false } } } }
 });
+
+// Animasi halaman: bagian muncul berurutan sekali saat masuk layar dan
+// angka KPI menghitung naik. Semua dilewati bila pengguna mengurangi gerak.
+(function () {
+  const kurangi = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (kurangi) return;
+  document.documentElement.classList.add('anim-siap');
+  // Menandai bagian yang akan muncul; jeda berurutan dari urutan di layar.
+  const sasaran = document.querySelectorAll(
+    'header, .tab-zoom, form.saring, .ringkasan, .kpi, .utama section, .utama .dua-kolom');
+  sasaran.forEach((el, i) => {
+    el.classList.add('muncul');
+    el.style.transitionDelay = Math.min(i, 6) * 70 + 'ms';
+  });
+  // Memunculkan tiap bagian sekali saja saat pertama terlihat.
+  const pengamatMuncul = new IntersectionObserver((entri) => {
+    for (const e of entri) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('terlihat');
+      pengamatMuncul.unobserve(e.target);
+    }
+  }, {threshold: 0.08, rootMargin: '0px 0px -6% 0px'});
+  sasaran.forEach((el) => pengamatMuncul.observe(el));
+  // Menghitung naik satu angka KPI dari nol ke nilai aslinya.
+  function hitungNaik(el) {
+    const teksAsli = el.textContent.trim();
+    const nilai = Number(teksAsli.replace(/[^0-9]/g, ''));
+    if (!nilai) return;
+    const mulai = performance.now(), lama = 1300;
+    // Satu langkah hitungan dengan pelambatan di akhir.
+    function langkah(sekarang) {
+      const t = Math.min(1, (sekarang - mulai) / lama);
+      const e = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(nilai * e).toLocaleString('id-ID');
+      if (t < 1) requestAnimationFrame(langkah);
+      else el.textContent = teksAsli;
+    }
+    requestAnimationFrame(langkah);
+  }
+  // Angka raksasa dan KPI menghitung naik saat pertama terlihat.
+  const angka = document.querySelectorAll('.angka-raksasa .nilai, .kpi .nilai');
+  const pengamatAngka = new IntersectionObserver((entri) => {
+    for (const e of entri) {
+      if (!e.isIntersecting) continue;
+      hitungNaik(e.target);
+      pengamatAngka.unobserve(e.target);
+    }
+  }, {threshold: 0.35});
+  angka.forEach((el) => pengamatAngka.observe(el));
+})();
 </script>
 </body>
 </html>
