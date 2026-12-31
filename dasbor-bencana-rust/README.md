@@ -1,6 +1,6 @@
 # Dasbor Bencana Indonesia — Full Rust
 
-Dasbor Kecerdasan Bisnis Kelompok 8, versi **full Rust**: tidak ada PHP dan
+Dasbor Business Intelligence Kelompok 8, versi **full Rust**: tidak ada PHP dan
 tidak ada SQLite. Satu program Rust membaca `data.csv`, menghitung semua
 angka, dan menyajikan halamannya sendiri. Navigasinya bilah tab melayang di
 bagian atas, tanpa bilah samping.
