@@ -167,7 +167,7 @@ fn cari_data_csv() -> PathBuf {
     if let Ok(p) = env::var("DATA_CSV") {
         if !p.is_empty() { return PathBuf::from(p); }
     }
-    let mut calon = vec![PathBuf::from("data.csv")];
+    let mut calon = vec![PathBuf::from("data.csv"), PathBuf::from("../data.csv")];
     if let Ok(exe) = env::current_exe() {
         if let Some(dir) = exe.parent() {
             calon.push(dir.join("data.csv"));
