@@ -26,9 +26,10 @@ const CHART_JS: &[u8] = include_bytes!("../assets/chart.js");
 /// Data bentuk wilayah peta Indonesia, ditanam ke dalam program.
 const PETA_JS: &[u8] = include_bytes!("../assets/peta-indonesia.js");
 /// Huruf Instrument Serif tegak, ditanam ke dalam program.
-const FONT_REGULAR: &[u8] = include_bytes!("../assets/InstrumentSerif-Regular.ttf");
+// Huruf dibaca dari folder assets/ saat diminta, bukan ditanam ke binary,
+// supaya build tetap jalan walau berkas .ttf belum ada (mis. hasil git pull).
 /// Huruf Instrument Serif miring, ditanam ke dalam program.
-const FONT_ITALIC: &[u8] = include_bytes!("../assets/InstrumentSerif-Italic.ttf");
+
 
 /// Daftar pulau dan provinsi anggotanya, sama dengan versi PHP.
 const PULAU_PROVINSI: &[(&str, &[&str])] = &[
@@ -706,10 +707,16 @@ fn tangani(mut stream: TcpStream, data: Arc<Data>) {
             kirim(&mut stream, "200 OK", "text/javascript; charset=utf-8", CHART_JS),
         "/assets/peta-indonesia.js" =>
             kirim(&mut stream, "200 OK", "text/javascript; charset=utf-8", PETA_JS),
-        "/assets/InstrumentSerif-Regular.ttf" =>
-            kirim(&mut stream, "200 OK", "font/ttf", FONT_REGULAR),
-        "/assets/InstrumentSerif-Italic.ttf" =>
-            kirim(&mut stream, "200 OK", "font/ttf", FONT_ITALIC),
+        "/assets/InstrumentSerif-Regular.ttf" | "/assets/InstrumentSerif-Italic.ttf" => {
+            // Sajikan huruf dari folder assets/ di samping program bila ada;
+            // bila belum ada, browser memakai huruf cadangan dari CSS.
+            let nama = path.rsplit('/').next().unwrap_or("");
+            match std::fs::read(format!("assets/{nama}")) {
+                Ok(isi) => kirim(&mut stream, "200 OK", "font/ttf", &isi),
+                Err(_) => kirim(&mut stream, "404 Not Found", "text/plain; charset=utf-8",
+                                "Huruf belum ada.".as_bytes()),
+            }
+        }
         "/favicon.ico" =>
             kirim(&mut stream, "204 No Content", "text/plain", b""),
         _ => kirim(&mut stream, "404 Not Found", "text/plain; charset=utf-8",
