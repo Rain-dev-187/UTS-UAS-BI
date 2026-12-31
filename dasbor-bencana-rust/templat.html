@@ -524,10 +524,10 @@ body.mode-tab .utama,.utama{padding-left:0;width:100%}
     </select>
   </label>
   <label><span>Tahun dari</span>
-    <input type="number" name="dari" value="{{DARI}}" placeholder="1815">
+    <select name="dari" id="tahunDari" data-terpilih="{{DARI}}"></select>
   </label>
   <label><span>Tahun sampai</span>
-    <input type="number" name="sampai" value="{{SAMPAI}}" placeholder="2014">
+    <select name="sampai" id="tahunSampai" data-terpilih="{{SAMPAI}}"></select>
   </label>
   <div class="tombol">
     <button type="submit">Saring</button>
@@ -793,6 +793,16 @@ function gambarPeta() {
     }
   }
 }
+// Mengisi pilihan tahun dari 1815 sampai 2014 pada kedua daftar.
+(function () {
+  for (const id of ['tahunDari', 'tahunSampai']) {
+    const el = document.getElementById(id);
+    const terpilih = el.dataset.terpilih;
+    el.innerHTML = '<option value="">' + (id === 'tahunDari' ? '1815 (paling awal)' : '2014 (paling akhir)') + '</option>'
+      + Array.from({length: 2014 - 1815 + 1}, (_, i) => 1815 + i)
+          .map(t => '<option value="' + t + '"' + (String(t) === terpilih ? ' selected' : '') + '>' + t + '</option>').join('');
+  }
+})();
 gambarPeta();
 
 // Navigasi dua wujud ala iPadOS 18 (WWDC24 10147): satu sumber menu tampil
