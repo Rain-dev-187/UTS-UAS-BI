@@ -561,6 +561,47 @@ body.mode-tab .utama{padding-left:8px}
   body.mode-tab .lembar{padding-bottom:110px}
 }
 
+
+/* Rapi anti-mengembang: isi bilah samping tidak boleh melewati tinggi layar
+   (menu menggulir di dalam, kartu tetap di bawah), label satu baris, dan
+   bilah tab tertambat lengket di atas isi halaman — tidak lagi melayang
+   menimpa teks. */
+.sidebar{gap:16px;padding:20px 16px;overflow:hidden}
+.sidebar .logo,.sidebar .cari-bagian,.sidebar .pilih-wujud,.sidebar .tombol-atur,.sidebar .panel-atur,.sidebar .sidebar-kartu{flex:none}
+.sidebar nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;padding-right:2px;scrollbar-width:thin}
+.sidebar nav a{height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+.sidebar nav a span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kelompok-nav h3{margin:8px 0 2px;white-space:nowrap}
+.cari-bagian{height:44px;padding:0 16px}
+.pilih-wujud button{height:36px;padding:0 4px;font-size:12px}
+.tombol-atur{height:44px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-atur{max-height:32vh;overflow-y:auto;scrollbar-width:thin}
+.baris-atur{min-height:32px}
+.baris-atur label span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.baris-atur button{flex:none}
+.sidebar-kartu{margin-top:0;padding:14px 16px}
+.sidebar-kartu strong{font-size:20px}
+.sidebar-kartu p{font-size:13px}
+@media (max-height:980px){.sidebar{gap:12px}.sidebar-kartu p{display:none}}
+body.mode-tab .lembar{display:flex;flex-direction:column;gap:18px;padding-bottom:48px}
+body.mode-tab .utama{width:100%;padding-left:0}
+body.mode-tab .bilah-tab{display:flex;position:sticky;top:16px;left:auto;bottom:auto;transform:none;
+  align-self:center;height:52px;max-width:100%;background:rgba(16,21,15,.96)}
+.bilah-tab a,.bilah-tab button{height:38px;padding:0 12px}
+.bilah-tab a span,.bilah-tab button span{white-space:nowrap}
+.cari-tab input{width:min(42vw,170px);height:38px;padding:0 14px}
+.hasil-cari{top:84px;bottom:auto;background:rgba(16,21,15,.98)}
+@media (max-width:980px){
+  .sidebar{overflow:visible}
+  .sidebar nav{flex:none;overflow-x:auto;overflow-y:hidden}
+  .sidebar nav a{height:42px}
+  body.mode-tab .bilah-tab{top:10px;width:100%;max-width:100%}
+  .bilah-tab a,.bilah-tab button{flex:1 1 0;justify-content:center;padding:0 4px}
+  .bilah-tab .cari-tab{flex:none}
+  body.mode-tab .lembar{padding-bottom:40px}
+  .hasil-cari{top:74px}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script src="assets/chart.js"></script>
